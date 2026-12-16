@@ -332,10 +332,9 @@ delete
 # Optional delete (try) - no error if not found
 match
   $p isa person, has email "alice@example.com";
+  try { $p has nickname $n; };
 delete
-  try {
-    $p has nickname $n;
-  };
+  try { has $n of $p; };
 ```
 
 ---
@@ -783,8 +782,9 @@ fetch { "total_users": $count };
 
 # Use function in expression
 match
-  $u isa user;
-  let $exists in user_exists($u.email);
+  $u isa user, has email $e;
+  let $email = $e;  # functions take values, not attributes
+  let $exists = user_exists($email);
 fetch { "user": $u.name, "verified": $exists };
 ```
 
@@ -898,7 +898,8 @@ fetch { "name": $n };
 ```typeql
 # Find all connected nodes (1-hop via any relation, role types omitted)
 match
-  $center isa entity, has id == "target-id";
+  entity $t;
+  $center isa $t, has id == "target-id";
   $_ links ($center, $neighbor);
   not { $neighbor is $center; };
 fetch {
@@ -1120,17 +1121,17 @@ delete $u;
 ```typeql
 # In read transaction - list entity types
 match
-  $type sub entity;
+  entity $type;
 fetch { "entity_types": $type };
 
 # List relation types
 match
-  $rel sub relation;
+  relation $rel;
 fetch { "relation_types": $rel };
 
 # List attribute types
 match
-  $attr sub attribute;
+  attribute $attr;
 fetch { "attribute_types": $attr };
 ```
 
@@ -1139,7 +1140,7 @@ fetch { "attribute_types": $attr };
 ```typeql
 # Count instances per type
 match
-  $type sub entity;
+  entity $type;
   $instance isa! $type;
 reduce $count = count groupby $type;
 ```
