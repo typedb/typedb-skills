@@ -329,12 +329,12 @@ match
 delete
   links ($old_member) of $rel;
 
-# Optional delete (try) - no error if not found
+# Optional delete (if) - no error if not found
 match
   $p isa person, has email "alice@example.com";
   try { $p has nickname $n; };
 delete
-  try { has $n of $p; };
+  if { isset $n; } then { has $n of $p; };
 ```
 
 ---
@@ -756,9 +756,9 @@ fun get_youngest_user() -> name:
   return last $n;
 
 # Return boolean (existence check)
-fun user_exists($email: string) -> boolean:
+fun user_exists($email: email) -> boolean:
   match
-    $u isa user, has email == $email;
+    $u isa user, has $email;
   return check;  # Returns true if match found, false otherwise
 ```
 
@@ -783,8 +783,7 @@ fetch { "total_users": $count };
 # Use function in expression
 match
   $u isa user, has email $e;
-  let $email = $e;  # functions take values, not attributes
-  let $exists = user_exists($email);
+  let $exists = user_exists($e);
 fetch { "user": $u.name, "verified": $exists };
 ```
 
